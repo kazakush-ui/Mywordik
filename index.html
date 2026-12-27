@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#dcebfa" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Word Редактор</title>
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23e3f0fc'/%3E%3Crect x='24' y='24' width='464' height='464' rx='90' fill='none' stroke='%23b6d8f7' stroke-width='12'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Segoe UI, Roboto, Arial, sans-serif' font-weight='800' font-size='310' fill='%23185abd'%3EW%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23e3f0fc'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Segoe UI, Roboto, Arial, sans-serif' font-weight='800' font-size='310' fill='%23185abd'%3EW%3C/text%3E%3C/svg%3E" />
+
+  <script src="https://cloudflare.com"></script>
+
+  <style>
+    :root {
+      --win-bg: #eef5fc;
+      --win-header: #dcebfa;
+      --win-ribbon: #f5f9fe;
+      --win-border: #c5dcf2;
+      --win-blue: #185abd;
+      --win-blue-light: #2b7cd3;
+      --win-hover: #d0e4f7;
+      --text-main: #1f2937;
+      --text-muted: #5b6b7c;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--win-bg);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, #eaf4fe 0%, #d4e8fa 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    #splash-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .splash-logo {
+      width: 120px;
+      height: 120px;
+      background: #f4f9ff;
+      border: 2px solid #b5d6f5;
+      border-radius: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 30px rgba(24, 90, 189, 0.14);
+      margin-bottom: 18px;
+    }
+
+    .splash-logo span {
+      font-size: 76px;
+      font-weight: 800;
+      color: var(--win-blue);
+      line-height: 1;
+    }
+
+    .splash-title {
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--win-blue);
+      margin-bottom: 6px;
+    }
+
+    .splash-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .win-titlebar {
+      background-color: var(--win-header);
+      border-bottom: 1px solid var(--win-border);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .app-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .mini-w {
+      width: 30px;
+      height: 30px;
+      background: #f4f9ff;
+      border: 1px solid #a8ccf0;
+      border-radius: 8px;
+      color: var(--win-blue);
+      font-weight: 800;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    #doc-title {
+      border: 1px solid transparent;
+      background: transparent;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--win-blue);
+      padding: 4px 6px;
+      border-radius: 6px;
+      width: 100%;
+      min-width: 70px;
+      outline: none;
+    }
+
+    #doc-title:focus {
+      background: #ffffff;
+      border-color: var(--win-blue-light);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .win-btn {
+      background: #ffffff;
+      border: 1px solid var(--win-border);
+      color: var(--win-blue);
+      border-radius: 7px;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .win-btn:active {
+      background: var(--win-hover);
+    }
+
+    .win-btn.primary {
+      background: var(--win-blue);
+      color: #ffffff;
+      border-color: var(--win-blue);
+    }
+
+    .ribbon-tabs {
+      background: var(--win-header);
+      display: flex;
+      padding: 0 10px;
+      gap: 4px;
+      border-bottom: 1px solid var(--win-border);
+      flex-shrink: 0;
+      overflow-x: auto;
+    }
+
+    .ribbon-tab {
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .ribbon-tab.active {
+      color: var(--win-blue);
+      border-bottom-color: var(--win-blue);
+      background: var(--win-ribbon);
+      border-radius: 6px 6px 0 0;
+    }
+
+    .ribbon-panel {
+      background: var(--win-ribbon);
+      border-bottom: 1px solid var(--win-border);
+      padding: 7px 10px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+
+    .ribbon-panel.active {
+      display: flex;
+    }
+
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding-right: 8px;
+      border-right: 1px solid var(--win-border);
+      flex-shrink: 0;
+    }
+
+    .tool-group:last-child {
+      border-right: none;
+    }
+
+    select.win-select {
+      background: #ffffff;
+      border: 1px solid var(--win-border);
+      border-radius: 6px;
+      padding: 6px;
+      font-size: 13px;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .tool-btn {
+      min-width: 35px;
+      height: 35px;
+      padding: 0 8px;
+      background: #ffffff;
+      border: 1px solid var(--win-border);
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tool-btn:active {
+      background: var(--win-hover);
+      border-color: var(--win-blue-light);
+    }
+
+    input[type="color"] {
+      width: 35px;
+      height: 35px;
+      padding: 2px;
+      border: 1px solid var(--win-border);
+      border-radius: 6px;
+      background: #ffffff;
+      cursor: pointer;
+    }
+
+    .workspace {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: auto;
+      padding: 12px 10px 40px 10px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      background: var(--win-bg);
+    }
+
+    #document-page {
+      width: 100%;
+      max-width: 794px;
+      min-height: 75vh;
+      background: #ffffff;
+      border: 1px solid #cbe0f5;
+      box-shadow: 0 4px 16px rgba(24, 90, 189, 0.08);
+      padding: 22px 18px;
+      font-family: "Calibri", "Segoe UI", Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      color: #111827;
+      outline: none;
+      word-wrap: break-word;
+      transform-origin: top center;
+      transition: transform 0.15s ease;
+    }
+
+    #document-page:empty:before {
+      content: "Начните вводить текст здесь или откройте готовый файл (.docx, .doc, .txt)...";
+      color: #9ca3af;
+      pointer-events: none;
+    }
+
+    #document-page img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      margin: 8px 0;
+    }
+
+    #document-page table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
+    }
+
+    #document-page td, #document-page th {
+      border: 1px solid #94a3b8;
+      padding: 8px;
+      min-width: 40px;
+    }
+
+    .mobile-quickbar {
+      background: #f5f9fe;
+      border-top: 1px solid var(--win-border);
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+
+    .win-statusbar {
+      background: var(--win-header);
+      border-top: 1px solid var(--win-border);
+      padding: 5px 12px;
+      font-size: 11px;
+      color: var(--win-blue);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .zoom-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .zoom-btn {
+      background: #ffffff;
+      border: 1px solid var(--win-border);
+      color: var(--win-blue);
+      border-radius: 4px;
+      width: 22px;
+      height: 20px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .win-dialog {
+      background: #f5f9fe;
+      border: 1px solid var(--win-border);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 360px;
+      padding: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .win-dialog h3 {
+      margin: 0 0 12px 0;
+      font-size: 16px;
+      color: var(--win-blue);
+    }
+
+    .win-input {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--win-border);
+      border-radius: 7px;
