@@ -3,16 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#dcebfa" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <title>Word Редактор</title>
-
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23e3f0fc'/%3E%3Crect x='24' y='24' width='464' height='464' rx='90' fill='none' stroke='%23b6d8f7' stroke-width='12'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Segoe UI, Roboto, Arial, sans-serif' font-weight='800' font-size='310' fill='%23185abd'%3EW%3C/text%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23e3f0fc'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Segoe UI, Roboto, Arial, sans-serif' font-weight='800' font-size='310' fill='%23185abd'%3EW%3C/text%3E%3C/svg%3E" />
-
-  <script src="https://cloudflare.com"></script>
-
+  <title>Mywordik</title>
   <style>
     :root {
       --win-bg: #eef5fc;
@@ -34,12 +25,12 @@
     body {
       margin: 0;
       padding: 0;
-      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
       background-color: var(--win-bg);
       color: var(--text-main);
       display: flex;
       flex-direction: column;
-      height: 100dvh;
+      height: 100vh;
       overflow: hidden;
     }
 
@@ -52,7 +43,7 @@
       align-items: center;
       justify-content: center;
       z-index: 9999;
-      transition: opacity 0.45s ease, visibility 0.45s ease;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
     }
 
     #splash-screen.hidden {
@@ -61,8 +52,8 @@
     }
 
     .splash-logo {
-      width: 120px;
-      height: 120px;
+      width: 118px;
+      height: 118px;
       background: #f4f9ff;
       border: 2px solid #b5d6f5;
       border-radius: 28px;
@@ -70,18 +61,18 @@
       align-items: center;
       justify-content: center;
       box-shadow: 0 12px 30px rgba(24, 90, 189, 0.14);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .splash-logo span {
-      font-size: 76px;
+      font-size: 74px;
       font-weight: 800;
       color: var(--win-blue);
       line-height: 1;
     }
 
     .splash-title {
-      font-size: 21px;
+      font-size: 22px;
       font-weight: 700;
       color: var(--win-blue);
       margin-bottom: 6px;
@@ -135,7 +126,7 @@
       padding: 4px 6px;
       border-radius: 6px;
       width: 100%;
-      min-width: 70px;
+      min-width: 60px;
       outline: none;
     }
 
@@ -304,7 +295,7 @@
     }
 
     #document-page:empty:before {
-      content: "Начните вводить текст здесь или откройте готовый файл (.docx, .doc, .txt)...";
+      content: "Начните вводить текст здесь или откройте готовый файл (.doc, .txt, .html)...";
       color: #9ca3af;
       pointer-events: none;
     }
@@ -408,3 +399,346 @@
       padding: 9px 10px;
       border: 1px solid var(--win-border);
       border-radius: 7px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .dialog-buttons {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 85px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--win-blue);
+      color: #ffffff;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 2000;
+      white-space: nowrap;
+    }
+
+    #toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="splash-screen">
+    <div class="splash-logo"><span>W</span></div>
+    <div class="splash-title">Mywordik</div>
+    <div class="splash-sub">Подготовка рабочего листа...</div>
+  </div>
+
+  <header class="win-titlebar">
+    <div class="app-brand">
+      <div class="mini-w">W</div>
+      <input type="text" id="doc-title" value="Документ 1" title="Название файла" />
+    </div>
+    <div class="top-actions">
+      <button class="win-btn" onclick="newDocument()">📄 Новый</button>
+      <label class="win-btn">
+        📂 Открыть
+        <input type="file" id="file-open-input" accept=".doc,.txt,.html,.htm" onchange="handleFileOpen(event)" />
+      </label>
+      <button class="win-btn primary" onclick="saveAsDoc()">💾 Сохранить</button>
+    </div>
+  </header>
+
+  <nav class="ribbon-tabs">
+    <button class="ribbon-tab active" onclick="switchTab('home', this)">Главная</button>
+    <button class="ribbon-tab" onclick="switchTab('insert', this)">Вставка</button>
+    <button class="ribbon-tab" onclick="switchTab('review', this)">Орфография и вид</button>
+  </nav>
+
+  <section id="tab-home" class="ribbon-panel active">
+    <div class="tool-group">
+      <select class="win-select" onchange="execCmd('fontName', this.value)">
+        <option value="Calibri">Calibri</option>
+        <option value="Arial">Arial</option>
+        <option value="Times New Roman">Times New Roman</option>
+        <option value="Georgia">Georgia</option>
+        <option value="Courier New">Courier New</option>
+      </select>
+      <select class="win-select" onchange="execCmd('fontSize', this.value)">
+        <option value="2">10 pt</option>
+        <option value="3" selected>12 pt</option>
+        <option value="4">14 pt</option>
+        <option value="5">18 pt</option>
+        <option value="6">24 pt</option>
+        <option value="7">32 pt</option>
+      </select>
+    </div>
+
+    <div class="tool-group">
+      <input type="color" value="#111827" onchange="execCmd('foreColor', this.value)" title="Цвет текста" />
+      <input type="color" value="#ffff00" onchange="execCmd('hiliteColor', this.value)" title="Маркер выделения" />
+    </div>
+
+    <div class="tool-group">
+      <button class="tool-btn" onclick="execCmd('formatBlock', 'H1')"><b>H1</b></button>
+      <button class="tool-btn" onclick="execCmd('formatBlock', 'H2')"><b>H2</b></button>
+      <button class="tool-btn" onclick="execCmd('formatBlock', 'P')">¶</button>
+      <button class="tool-btn" onclick="execCmd('removeFormat')">🧹</button>
+    </div>
+  </section>
+
+  <section id="tab-insert" class="ribbon-panel">
+    <div class="tool-group">
+      <label class="tool-btn">
+        🖼️ Фото
+        <input type="file" accept="image/*" onchange="handleImageInsert(event)" />
+      </label>
+      <button class="tool-btn" onclick="insertTable()">田 Таблица 3×3</button>
+      <button class="tool-btn" onclick="insertDate()">📅 Дата</button>
+      <button class="tool-btn" onclick="insertLine()">➖ Линия</button>
+    </div>
+  </section>
+
+  <section id="tab-review" class="ribbon-panel">
+    <div class="tool-group">
+      <button class="tool-btn" id="spell-btn" onclick="toggleSpellcheck()">✅ Орфография: ВКЛ</button>
+      <button class="tool-btn" onclick="autoTypography()">✨ Авто-пробелы</button>
+      <button class="tool-btn" onclick="openFindModal()">🔍 Найти / Заменить</button>
+    </div>
+  </section>
+
+  <main class="workspace">
+    <div id="document-page" contenteditable="true" spellcheck="true" oninput="onDocInput()"></div>
+  </main>
+
+  <div class="mobile-quickbar">
+    <button class="tool-btn" onclick="execCmd('undo')">↩️</button>
+    <button class="tool-btn" onclick="execCmd('redo')">↪️</button>
+    <button class="tool-btn" onclick="execCmd('bold')"><b>Ж</b></button>
+    <button class="tool-btn" onclick="execCmd('italic')"><i>К</i></button>
+    <button class="tool-btn" onclick="execCmd('underline')"><u>Ч</u></button>
+    <button class="tool-btn" onclick="execCmd('strikeThrough')"><s>S</s></button>
+    <button class="tool-btn" onclick="execCmd('insertUnorderedList')">•≡</button>
+    <button class="tool-btn" onclick="execCmd('insertOrderedList')">1≡</button>
+    <button class="tool-btn" onclick="execCmd('justifyLeft')">⬅</button>
+    <button class="tool-btn" onclick="execCmd('justifyCenter')">↔</button>
+    <button class="tool-btn" onclick="execCmd('justifyRight')">➡</button>
+    <button class="tool-btn" onclick="execCmd('justifyFull')">☰</button>
+  </div>
+
+  <footer class="win-statusbar">
+    <span id="stats-info">Слов: 0 | Символов: 0 | Автосохранение</span>
+    <div class="zoom-controls">
+      <button class="zoom-btn" onclick="changeZoom(-0.1)">-</button>
+      <span id="zoom-label">100%</span>
+      <button class="zoom-btn" onclick="changeZoom(0.1)">+</button>
+    </div>
+  </footer>
+
+  <div id="find-modal" class="modal-overlay">
+    <div class="win-dialog">
+      <h3>Поиск и замена текста</h3>
+      <input type="text" id="find-text" class="win-input" placeholder="Что найти..." />
+      <input type="text" id="replace-text" class="win-input" placeholder="На что заменить..." />
+      <div class="dialog-buttons">
+        <button class="win-btn" onclick="closeFindModal()">Закрыть</button>
+        <button class="win-btn primary" onclick="replaceAllText()">Заменить всё</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast">Готово</div>
+
+  <script>
+    const page = document.getElementById('document-page');
+    const titleInput = document.getElementById('doc-title');
+    let currentZoom = 1.0;
+    let spellEnabled = true;
+
+    window.addEventListener('load', () => {
+      const savedContent = localStorage.getItem('win_word_content');
+      const savedTitle = localStorage.getItem('win_word_title');
+      if (savedContent) page.innerHTML = savedContent;
+      if (savedTitle) titleInput.value = savedTitle;
+      updateStats();
+
+      setTimeout(() => {
+        document.getElementById('splash-screen').classList.add('hidden');
+      }, 1100);
+    });
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function switchTab(tabName, btn) {
+      document.querySelectorAll('.ribbon-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.ribbon-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + tabName).classList.add('active');
+    }
+
+    function execCmd(command, value = null) {
+      page.focus();
+      document.execCommand(command, false, value);
+      onDocInput();
+    }
+
+    function onDocInput() {
+      localStorage.setItem('win_word_content', page.innerHTML);
+      localStorage.setItem('win_word_title', titleInput.value);
+      updateStats();
+    }
+
+    titleInput.addEventListener('input', onDocInput);
+
+    function updateStats() {
+      const text = page.innerText.trim();
+      const words = text ? text.split(/\s+/).length : 0;
+      const chars = text.length;
+      document.getElementById('stats-info').textContent = 'Слов: ' + words + ' | Символов: ' + chars + ' | Сохранено';
+    }
+
+    function newDocument() {
+      if (confirm('Очистить текущий лист и создать новый документ?')) {
+        page.innerHTML = '';
+        titleInput.value = 'Документ 1';
+        onDocInput();
+        showToast('Создан новый документ');
+      }
+    }
+
+    function handleFileOpen(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const fileName = file.name.replace(/\.[^/.]+$/, "");
+      titleInput.value = fileName;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const content = e.target.result;
+        if (file.name.endsWith('.txt')) {
+          page.innerHTML = content.split('\n').map(line => '<p>' + (line || '<br>') + '</p>').join('');
+        } else {
+          page.innerHTML = content;
+        }
+        onDocInput();
+        showToast('Документ открыт');
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function saveAsDoc() {
+      const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' " +
+                     "xmlns:w='urn:schemas-microsoft-com:office:word' " +
+                     "xmlns='http://www.w3.org/TR/REC-html40'>" +
+                     "<head><meta charset='utf-8'><title>Document</title></head><body>";
+      const footer = "</body></html>";
+      const sourceHTML = header + page.innerHTML + footer;
+      const fileName = (titleInput.value.trim() || 'Документ') + '.doc';
+
+      if (window.AndroidBridge && window.AndroidBridge.saveDocFile) {
+        const reader = new FileReader();
+        const blob = new Blob(['\ufeff', sourceHTML], { type: 'application/msword' });
+        reader.onloadend = function() {
+          window.AndroidBridge.saveDocFile(reader.result, fileName);
+        };
+        reader.readAsDataURL(blob);
+      } else {
+        const blob = new Blob(['\ufeff', sourceHTML], { type: 'application/msword' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('Файл сохранён');
+      }
+    }
+
+    function handleImageInsert(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        execCmd('insertImage', e.target.result);
+        showToast('Изображение вставлено');
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function insertTable() {
+      const tableHTML = '<table><tr><th>Заголовок 1</th><th>Заголовок 2</th><th>Заголовок 3</th></tr><tr><td>Текст</td><td>Текст</td><td>Текст</td></tr><tr><td>Текст</td><td>Текст</td><td>Текст</td></tr></table><p><br></p>';
+      execCmd('insertHTML', tableHTML);
+      showToast('Таблица добавлена');
+    }
+
+    function insertDate() {
+      const now = new Date().toLocaleDateString('ru-RU');
+      execCmd('insertText', now + ' ');
+    }
+
+    function insertLine() {
+      execCmd('insertHorizontalRule');
+    }
+
+    function toggleSpellcheck() {
+      spellEnabled = !spellEnabled;
+      page.setAttribute('spellcheck', spellEnabled);
+      document.getElementById('spell-btn').textContent = spellEnabled ? '✅ Орфография: ВКЛ' : '❌ Орфография: ВЫКЛ';
+      page.focus();
+      showToast(spellEnabled ? 'Проверка орфографии включена' : 'Проверка орфографии выключена');
+    }
+
+    function autoTypography() {
+      let html = page.innerHTML;
+      html = html.replace(/&nbsp;/g, ' ');
+      html = html.replace(/ {2,}/g, ' ');
+      html = html.replace(/\s+([,.!?;:])/g, '$1');
+      page.innerHTML = html;
+      onDocInput();
+      showToast('Лишние пробелы убраны');
+    }
+
+    function openFindModal() {
+      document.getElementById('find-modal').classList.add('open');
+    }
+
+    function closeFindModal() {
+      document.getElementById('find-modal').classList.remove('open');
+    }
+
+    function replaceAllText() {
+      const findVal = document.getElementById('find-text').value;
+      const replaceVal = document.getElementById('replace-text').value;
+      if (!findVal) return;
+      const regex = new RegExp(findVal.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
+      page.innerHTML = page.innerHTML.replace(regex, replaceVal);
+      onDocInput();
+      closeFindModal();
+      showToast('Замена выполнена');
+    }
+
+    function changeZoom(delta) {
+      currentZoom = Math.min(1.5, Math.max(0.7, +(currentZoom + delta).toFixed(1)));
+      page.style.transform = 'scale(' + currentZoom + ')';
+      document.getElementById('zoom-label').textContent = Math.round(currentZoom * 100) + '%';
+    }
+  </script>
+</body>
+</html>
